@@ -59,7 +59,7 @@
       isCreating: false,
       settingsOpen: false,
       draftTheme: "system",
-      lastCreatedPath: "",
+      lastCreatedPath: null,
       hadConnectError: false,
     },
   };
@@ -93,6 +93,7 @@
     errorParentDir: document.getElementById("error-parent-dir"),
     pathPreviewBox: document.getElementById("path-preview-box"),
     pathPreviewValue: document.getElementById("path-preview-value"),
+    successTargetPath: document.getElementById("success-target-path"),
     errorTargetPath: document.getElementById("error-target-path"),
     toggleGitInit: document.getElementById("toggle-git-init"),
 
@@ -425,6 +426,10 @@
     return "";
   }
 
+  function normalizePathForCompare(pathValue) {
+    return (pathValue || "").trim().replace(/\//g, "\\").replace(/\\+$/, "").toLowerCase();
+  }
+
   function joinPreviewPath(parentDir, projectName) {
     const parent = (parentDir || "").trim();
     const name = (projectName || "").trim();
@@ -439,24 +444,42 @@
     const { project_name, parent_dir, validation } = state.form;
     const cleanedName = project_name.trim();
     const cleanedParent = parent_dir.trim();
+    const resolvedPath = validation.target_path || joinPreviewPath(cleanedParent, cleanedName);
 
-    const showNameError = Boolean(cleanedName && validation.name_error);
+    const isJustCreatedTarget = Boolean(
+      state.ui.lastCreatedPath &&
+      cleanedName &&
+      cleanedParent &&
+      normalizePathForCompare(resolvedPath) === normalizePathForCompare(state.ui.lastCreatedPath)
+    );
+
+    const showNameError = Boolean(cleanedName && validation.name_error && !isJustCreatedTarget);
     el.errorProjectName.textContent = showNameError ? validation.name_error : "";
     el.errorProjectName.classList.toggle("hidden", !showNameError);
     el.inputProjectName.setAttribute("aria-invalid", showNameError ? "true" : "false");
 
-    const showParentError = Boolean(cleanedParent && validation.parent_error);
+    const showParentError = Boolean(cleanedParent && validation.parent_error && !isJustCreatedTarget);
     el.errorParentDir.textContent = showParentError ? validation.parent_error : "";
     el.errorParentDir.classList.toggle("hidden", !showParentError);
 
-    const showTargetError = Boolean(validation.target_error);
+    const showTargetError = Boolean(validation.target_error && !isJustCreatedTarget);
     el.errorTargetPath.textContent = showTargetError ? validation.target_error : "";
     el.errorTargetPath.classList.toggle("hidden", !showTargetError);
 
-    el.pathPreviewValue.textContent = validation.target_path || joinPreviewPath(cleanedParent, cleanedName);
-    el.pathPreviewBox.dataset.invalid = showNameError || showParentError || showTargetError ? "true" : "false";
+    el.successTargetPath.textContent = isJustCreatedTarget
+      ? "Proyecto creado correctamente en esta ruta."
+      : "";
+    el.successTargetPath.classList.toggle("hidden", !isJustCreatedTarget);
+
+    el.pathPreviewValue.textContent = resolvedPath;
+    el.pathPreviewBox.dataset.created = isJustCreatedTarget ? "true" : "false";
+    el.pathPreviewBox.dataset.invalid =
+      !isJustCreatedTarget && (showNameError || showParentError || showTargetError)
+        ? "true"
+        : "false";
 
     const canCreate = Boolean(
+      !isJustCreatedTarget &&
       state.sync.has_cache &&
       state.catalog.has_agents_md &&
       cleanedName &&
@@ -524,7 +547,7 @@
   }
 
   function resetActionFeedback() {
-    state.ui.lastCreatedPath = "";
+    state.ui.lastCreatedPath = null;
     el.feedbackSuccess.classList.add("hidden");
     el.feedbackError.classList.add("hidden");
     el.feedbackIdle.classList.remove("hidden");

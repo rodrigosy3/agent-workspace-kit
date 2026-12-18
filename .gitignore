@@ -40,3 +40,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Official Windows installer published at repo root
+!/AgentKitLauncher-Setup.exe

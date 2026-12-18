@@ -254,14 +254,36 @@ class GitSyncService:
         }
 
     def _clone_fresh(self, repo_url: str) -> dict[str, Any]:
-        """Clona el repositorio en un directorio temporal y reemplaza la caché solo si tiene éxito."""
+        """Clona solo kit/ vía sparse-checkout con fallback automático a clonado estándar."""
         staging_dir = self.cache_root / "repo_staging"
         _safe_rmtree(staging_dir)
 
         try:
             proc = run_git_command(
-                ["clone", "--depth=1", "--", repo_url, str(staging_dir)]
+                [
+                    "clone",
+                    "--depth=1",
+                    "--filter=blob:none",
+                    "--sparse",
+                    "--",
+                    repo_url,
+                    str(staging_dir),
+                ]
             )
+            sparse_ok = False
+            if proc.returncode == 0:
+                sparse_proc = run_git_command(
+                    ["-C", str(staging_dir), "sparse-checkout", "set", "kit"]
+                )
+                sparse_ok = sparse_proc.returncode == 0
+                if not sparse_ok:
+                    proc = sparse_proc
+
+            if not sparse_ok:
+                _safe_rmtree(staging_dir)
+                proc = run_git_command(
+                    ["clone", "--depth=1", "--", repo_url, str(staging_dir)]
+                )
         except subprocess.TimeoutExpired:
             _safe_rmtree(staging_dir)
             return self._error_payload(
