@@ -1,0 +1,42 @@
+{
+  "docker-deploy": {
+    "category": "DevOps",
+    "description_es": "Contenedores multi-etapa, despliegues reproducibles y seguridad básica."
+  },
+  "fastapi": {
+    "category": "Backend",
+    "description_es": "Buenas prácticas para APIs, dependencias y pruebas en FastAPI."
+  },
+  "frontend-design": {
+    "category": "Frontend / UI",
+    "description_es": "Tokens de diseño, accesibilidad, modo claro/oscuro y UI responsiva."
+  },
+  "git-workflow": {
+    "category": "Generales",
+    "description_es": "Estrategia de ramas, commits limpios y revisión segura de cambios."
+  },
+  "impeccable": {
+    "category": "Frontend / UI",
+    "description_es": "Dirección de diseño, auditoría UI/UX, sistemas de diseño y pulido visual de interfaces."
+  },
+  "pytest-testing": {
+    "category": "Testing / QA",
+    "description_es": "Patrones deterministas de pruebas unitarias e integración con pytest."
+  },
+  "remotion-best-practices": {
+    "category": "Frontend / UI",
+    "description_es": "Guía y mejores prácticas para crear videos programáticos y composiciones con Remotion."
+  },
+  "supabase-postgres-best-practices": {
+    "category": "Backend",
+    "description_es": "Optimización de consultas, esquemas, índices, migraciones y políticas RLS en PostgreSQL."
+  },
+  "vercel-react-best-practices": {
+    "category": "Frontend / UI",
+    "description_es": "Guía de rendimiento para React y Next.js: datos, renderizado y tamaño de bundle."
+  },
+  "webapp-testing": {
+    "category": "Testing / QA",
+    "description_es": "Automatización y verificación de aplicaciones web locales con scripts de Playwright."
+  }
+}

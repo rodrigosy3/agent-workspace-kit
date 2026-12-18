@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+launcher/.venv/
+
+# PyInstaller & build artifacts
+dist/
+build/
+launcher/build/
+launcher/dist/
+*.spec
+*.exe
+
+# Secrets, local databases & skill lockfiles
+.env
+.env.*
+!.env.example
+*.sqlite3
+.skill-lock.json
+skills-lock.json
+
+# Local workspace agent setup (not part of portable kit/ or launcher/)
+/.agents/
+/.hermes/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

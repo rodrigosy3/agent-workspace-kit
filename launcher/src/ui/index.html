@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F5F5F7" id="theme-color-meta" />
+    <title>Agent Workspace Launcher</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <!-- Barra superior compacta estilo macOS -->
+      <header class="toolbar" role="banner">
+        <div class="toolbar-left">
+          <div class="app-identity">
+            <span class="app-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3 4 7.5 12 12l8-4.5L12 3Z" />
+                <path d="M4 12l8 4.5 8-4.5" />
+                <path d="M4 16.5 12 21l8-4.5" />
+              </svg>
+            </span>
+            <h1 class="app-title" translate="no">Agent Workspace</h1>
+          </div>
+
+          <div
+            class="status-pill"
+            id="status-pill"
+            data-state="neutral"
+            role="status"
+            aria-live="polite"
+            title="Estado de sincronización del repositorio"
+          >
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text" id="status-text">Cargando…</span>
+          </div>
+        </div>
+
+        <nav class="toolbar-actions" aria-label="Controles de ventana y sincronización">
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-sync"
+            aria-label="Sincronizar repositorio"
+            title="Sincronizar repositorio (Ctrl+R)"
+          >
+            <svg class="icon-svg sync-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-pin"
+            aria-label="Mantener ventana siempre arriba"
+            aria-pressed="false"
+            title="Siempre arriba (Ctrl+T)"
+          >
+            <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 17v5" />
+              <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-translucent"
+            aria-label="Alternar modo translúcido"
+            aria-pressed="false"
+            title="Modo translúcido (Ctrl+G)"
+          >
+            <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="13" height="13" rx="3" />
+              <rect x="8" y="8" width="13" height="13" rx="3" opacity="0.55" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-theme"
+            aria-label="Cambiar tema claro u oscuro"
+            title="Cambiar tema (Ctrl+D)"
+          >
+            <svg class="icon-svg theme-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg class="icon-svg theme-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-settings"
+            aria-label="Abrir configuración del repositorio"
+            aria-haspopup="dialog"
+            title="Configuración (Ctrl+,)"
+          >
+            <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </nav>
+      </header>
+
+      <!-- Banner de advertencia offline o error no bloqueante -->
+      <div class="inline-banner hidden" id="offline-banner" role="status" aria-live="polite">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+        </svg>
+        <span class="inline-banner-text" id="offline-banner-text"></span>
+      </div>
+
+      <!-- Contenido principal -->
+      <main class="main-stage" id="main-stage">
+        <!-- Vista 1: Estado inicial sin repositorio -->
+        <section class="view-empty hidden" id="view-empty" aria-labelledby="empty-title">
+          <div class="empty-card">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                <path d="M9 18c-4.51 2-5-2-7-2" />
+              </svg>
+            </div>
+            <h2 class="empty-title" id="empty-title">No hay ningún repositorio de agentes enlazado.</h2>
+            <p class="empty-subtitle">
+              Conecta tu repositorio de GitHub que contiene la carpeta <code translate="no">kit/</code> para sincronizar roles y skills en caché local.
+            </p>
+
+            <form class="empty-form" id="empty-repo-form" novalidate>
+              <label class="field-label" for="empty-repo-url">URL del repositorio GitHub</label>
+              <input
+                type="url"
+                id="empty-repo-url"
+                name="repo_url"
+                class="text-input mono-input"
+                placeholder="https://github.com/usuario/agent-workspace-kit.git…"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <p class="field-error hidden" id="empty-repo-error" role="alert"></p>
+
+              <div class="empty-actions">
+                <button type="submit" class="btn btn-primary" id="btn-empty-connect">
+                  <span class="btn-spinner hidden" aria-hidden="true"></span>
+                  <span class="btn-label" id="btn-empty-connect-label">Conectar y sincronizar</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Vista 2: Creador de Proyecto -->
+        <section class="view-workspace hidden" id="view-workspace" aria-label="Creador de proyecto">
+          <div class="workspace-grid">
+            <!-- Panel Izquierdo (40%): Datos del proyecto -->
+            <section class="panel panel-config" aria-labelledby="config-panel-title">
+              <div class="panel-header">
+                <h2 class="panel-title" id="config-panel-title">Nuevo proyecto</h2>
+                <p class="panel-caption">Se generará una carpeta nueva con la estructura de agentes.</p>
+              </div>
+
+              <div class="panel-body">
+                <div class="form-group">
+                  <label class="field-label" for="input-project-name">Nombre del proyecto</label>
+                  <input
+                    type="text"
+                    id="input-project-name"
+                    name="project_name"
+                    class="text-input"
+                    placeholder="mi-aplicacion…"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <p class="field-error hidden" id="error-project-name" role="alert"></p>
+                </div>
+
+                <div class="form-group">
+                  <label class="field-label" for="input-parent-dir">Ubicación</label>
+                  <div class="input-with-btn">
+                    <input
+                      type="text"
+                      id="input-parent-dir"
+                      name="parent_dir"
+                      class="text-input mono-input"
+                      placeholder="Selecciona una carpeta…"
+                      readonly
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <button type="button" class="btn btn-secondary" id="btn-browse">Examinar…</button>
+                  </div>
+                  <p class="field-error hidden" id="error-parent-dir" role="alert"></p>
+                </div>
+
+                <div class="path-preview" id="path-preview-box">
+                  <span class="path-preview-label">Ruta final</span>
+                  <code class="path-preview-value" id="path-preview-value" translate="no">Selecciona una ubicación y un nombre…</code>
+                </div>
+                <p class="field-error hidden" id="error-target-path" role="alert"></p>
+
+                <label class="switch-row" for="toggle-git-init">
+                  <span class="switch-copy">
+                    <span class="switch-title">Inicializar repositorio Git</span>
+                    <span class="switch-hint">Ejecuta <code translate="no">git init</code> silenciosamente en el nuevo proyecto.</span>
+                  </span>
+                  <span class="switch-control">
+                    <input type="checkbox" id="toggle-git-init" name="run_git_init" checked />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </span>
+                </label>
+
+                <div class="base-summary" aria-label="Elementos incluidos automáticamente">
+                  <div class="summary-header">Incluido automáticamente</div>
+                  <div class="summary-grid">
+                    <div class="summary-item">
+                      <span class="summary-value" id="summary-agents" translate="no">AGENTS.md</span>
+                      <span class="summary-label">Gobernanza</span>
+                    </div>
+                    <div class="summary-item">
+                      <span class="summary-value tabular" id="summary-roles-count">0</span>
+                      <span class="summary-label">Roles base</span>
+                    </div>
+                    <div class="summary-item">
+                      <span class="summary-value tabular" id="summary-base-skills-count">0</span>
+                      <span class="summary-label">Skills base</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Panel Derecho (60%): Catálogo de skills de vault/ -->
+            <section class="panel panel-catalog" aria-labelledby="catalog-panel-title">
+              <div class="catalog-top">
+                <div class="catalog-title-row">
+                  <h2 class="panel-title" id="catalog-panel-title">Skills opcionales</h2>
+                  <span class="selection-counter tabular" id="selection-counter">0 seleccionadas</span>
+                </div>
+
+                <div class="catalog-controls">
+                  <div class="search-field">
+                    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input
+                      type="search"
+                      id="input-skill-search"
+                      name="skill_search"
+                      class="search-input"
+                      placeholder="Buscar por nombre, categoría o descripción… (Ctrl+F)"
+                      autocomplete="off"
+                      spellcheck="false"
+                      aria-label="Buscar skills opcionales"
+                    />
+                    <button
+                      type="button"
+                      class="search-clear hidden"
+                      id="btn-clear-search"
+                      aria-label="Limpiar búsqueda"
+                      title="Limpiar búsqueda"
+                    >
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="quick-actions">
+                    <button type="button" class="link-btn" id="btn-select-all">Seleccionar todas</button>
+                    <span class="divider-dot" aria-hidden="true">·</span>
+                    <button type="button" class="link-btn" id="btn-clear-all">Limpiar</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="catalog-list" id="catalog-list" role="region" aria-label="Lista de skills opcionales"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <!-- Pie de acción fijo -->
+      <footer class="action-bar hidden" id="action-bar" role="contentinfo">
+        <div class="action-bar-left" id="action-feedback" aria-live="polite">
+          <div class="feedback-idle" id="feedback-idle">
+            Completa el nombre y la ubicación para habilitar la creación.
+          </div>
+
+          <div class="feedback-success hidden" id="feedback-success">
+            <span class="success-badge" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+            <span class="success-text" id="success-text">Proyecto creado correctamente.</span>
+            <button type="button" class="btn btn-secondary btn-compact" id="btn-open-folder">Abrir carpeta</button>
+            <button type="button" class="link-btn" id="btn-create-another">Crear otro</button>
+          </div>
+
+          <div class="feedback-error hidden" id="feedback-error" role="alert"></div>
+        </div>
+
+        <div class="action-bar-right">
+          <button type="button" class="btn btn-primary" id="btn-create-project" disabled>
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+            <span class="btn-label" id="btn-create-label">Crear proyecto</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Sheet lateral de Configuración -->
+    <div class="sheet-backdrop hidden" id="settings-backdrop" aria-hidden="true">
+      <div
+        class="settings-sheet"
+        id="settings-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+      >
+        <div class="sheet-header">
+          <h2 class="sheet-title" id="settings-title">Configuración</h2>
+          <button type="button" class="icon-btn" id="btn-close-settings" aria-label="Cerrar configuración">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form class="sheet-body" id="settings-form" novalidate>
+          <div class="form-group">
+            <label class="field-label" for="settings-repo-url">Repositorio de GitHub (.git)</label>
+            <input
+              type="url"
+              id="settings-repo-url"
+              name="settings_repo_url"
+              class="text-input mono-input"
+              placeholder="https://github.com/usuario/agent-workspace-kit.git…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <p class="field-hint">Acepta enlaces HTTPS o SSH. Dejar vacío desvincula el repositorio.</p>
+            <p class="field-error hidden" id="settings-repo-error" role="alert"></p>
+          </div>
+
+          <div class="form-group">
+            <span class="field-label">Apariencia</span>
+            <div class="segmented-control" role="radiogroup" aria-label="Seleccionar tema">
+              <button type="button" class="segment-btn" data-theme-option="system" aria-checked="false" role="radio">Automático</button>
+              <button type="button" class="segment-btn" data-theme-option="light" aria-checked="false" role="radio">Claro</button>
+              <button type="button" class="segment-btn" data-theme-option="dark" aria-checked="false" role="radio">Oscuro</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="range-header">
+              <label class="field-label" for="settings-opacity">Opacidad en modo translúcido</label>
+              <span class="range-value tabular" id="settings-opacity-value">84%</span>
+            </div>
+            <input
+              type="range"
+              id="settings-opacity"
+              name="opacity_level"
+              min="60"
+              max="95"
+              step="1"
+              value="84"
+              class="range-input"
+            />
+          </div>
+
+          <div class="settings-meta" id="settings-commit-meta"></div>
+
+          <div class="sheet-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-settings">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btn-save-settings">
+              <span class="btn-spinner hidden" aria-hidden="true"></span>
+              <span class="btn-label" id="btn-save-settings-label">Guardar y probar conexión</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

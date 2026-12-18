@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-workspace-launcher"
+version = "1.0.0"
+description = "Aplicación de escritorio para Windows que sincroniza un kit de agentes y genera proyectos nuevos."
+requires-python = ">=3.10"
+dependencies = [
+    "pywebview>=5.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pyinstaller>=6.10",
+    "pytest>=8.3",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = [
+    "main",
+    "config_store",
+    "git_sync",
+    "catalog_loader",
+    "project_builder",
+    "win32_window",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v"
